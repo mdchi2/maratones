@@ -1,660 +1,584 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>BA Running | Calendario de Maratones</title>
-    <meta name="description" content="Calendario actualizado de las principales maratones y carreras en la Ciudad de Buenos Aires para el año 2026.">
-    
-    <!-- Google Fonts: Outfit -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maratones</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-hover: #273449;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --donate: #e11d48;
+      --donate-hover: #be123c;
+      --radius: 12px;
+    }
 
-    <style>
-        :root {
-            --bg-color: #0a0a0b;
-            --card-bg: rgba(255, 255, 255, 0.03);
-            --card-border: rgba(255, 255, 255, 0.08);
-            --primary: #3b82f6;
-            --secondary: #f59e0b;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-            --accent-glow: rgba(59, 130, 246, 0.3);
-            --glass-blur: blur(12px);
-        }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
 
-        /* Custom Scrollbar */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: rgba(0, 0, 0, 0.2);
-        }
-        ::-webkit-scrollbar-thumb {
-            background: rgba(255, 255, 255, 0.1);
-            border-radius: 4px;
-        }
-        ::-webkit-scrollbar-thumb:hover {
-            background: rgba(255, 255, 255, 0.2);
-        }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
 
-        body {
-            font-family: 'Outfit', sans-serif;
-            background-color: var(--bg-color);
-            color: var(--text-main);
-            line-height: 1.6;
-            overflow-x: hidden;
-        }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
 
-        /* Animated Background Elements */
-        .bg-glow {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: -1;
-            overflow: hidden;
-        }
+    .app-title {
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
 
-        .glow-circle {
-            position: absolute;
-            width: 40vw;
-            height: 40vw;
-            background: radial-gradient(circle, var(--accent-glow) 0%, transparent 70%);
-            border-radius: 50%;
-            filter: blur(60px);
-            opacity: 0.5;
-            animation: move 20s infinite alternate ease-in-out;
-        }
+    .donate-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        .glow-circle:nth-child(1) { top: -10%; left: -10%; background: radial-gradient(circle, rgba(59, 130, 246, 0.2) 0%, transparent 70%); }
-        .glow-circle:nth-child(2) { bottom: -10%; right: -10%; background: radial-gradient(circle, rgba(245, 158, 11, 0.1) 0%, transparent 70%); animation-delay: -5s; }
+    .donate-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 9px 18px;
+      background: var(--donate);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.95rem;
+      border-radius: 999px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
 
-        @keyframes move {
-            from { transform: translate(0, 0); }
-            to { transform: translate(100px, 100px); }
-        }
+    .donate-btn:hover {
+      background: var(--donate-hover);
+      transform: translateY(-1px);
+    }
 
-        header {
-            padding: 6rem 2rem 3rem;
-            text-align: center;
-            max-width: 1000px;
-            margin: 0 auto;
-        }
+    .by-author {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
 
-        h1 {
-            font-size: clamp(2.5rem, 8vw, 4.5rem);
-            font-weight: 800;
-            letter-spacing: -0.02em;
-            background: linear-gradient(to right, #fff, var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            margin-bottom: 1rem;
-        }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
 
-        .subtitle {
-            color: var(--text-muted);
-            font-size: 1.2rem;
-            max-width: 600px;
-            margin: 0 auto;
-        }
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
 
-        .container {
-            max-width: 1100px;
-            margin: 0 auto;
-            padding: 2rem;
-        }
+    .search-input {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 1rem;
+      outline: none;
+    }
 
-        /* Stats Grid Dashboard */
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 1.5rem;
-            max-width: 900px;
-            margin: 0 auto 3rem;
-        }
+    .search-input:focus {
+      border-color: var(--accent);
+    }
 
-        .stat-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 1.5rem;
-            text-align: center;
-            backdrop-filter: var(--glass-blur);
-            position: relative;
-            overflow: hidden;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        }
+    .filter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
 
-        .stat-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 4px;
-            background: linear-gradient(90deg, var(--primary), var(--secondary));
-            opacity: 0;
-            transition: 0.3s;
-        }
+    .source-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-        .stat-card:hover {
-            transform: translateY(-5px);
-            border-color: rgba(255, 255, 255, 0.15);
-            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.3);
-        }
+    .pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
 
-        .stat-card:hover::before {
-            opacity: 1;
-        }
+    .pill:hover {
+      color: var(--text);
+      border-color: var(--accent);
+    }
 
-        .stat-value {
-            display: block;
-            font-size: 2.2rem;
-            font-weight: 800;
-            margin-bottom: 0.25rem;
-            background: linear-gradient(to right, #fff, var(--primary));
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-        }
+    .pill.active {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+    }
 
-        .stat-label {
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            text-transform: uppercase;
-            letter-spacing: 0.05em;
-            font-weight: 600;
-        }
+    .refresh-btn {
+      padding: 7px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
 
-        /* Search & Actions Bar */
-        .search-bar-container {
-            display: flex;
-            gap: 1rem;
-            max-width: 900px;
-            margin: 0 auto 1.5rem;
-            width: 100%;
-        }
+    .refresh-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+    }
 
-        .search-input-wrapper {
-            position: relative;
-            flex: 1;
-        }
+    .refresh-btn:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
 
-        .search-input-wrapper::before {
-            content: '🔍';
-            position: absolute;
-            left: 1.2rem;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 0.95rem;
-            opacity: 0.5;
-        }
+    .status-bar {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
 
-        .search-input {
-            width: 100%;
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--card-border);
-            border-radius: 30px;
-            padding: 0.8rem 1rem 0.8rem 2.8rem;
-            color: var(--text-main);
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            backdrop-filter: var(--glass-blur);
-            outline: none;
-            transition: all 0.3s ease;
-        }
+    .races-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
 
-        .search-input:focus {
-            border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
-            background: rgba(255, 255, 255, 0.06);
-        }
+    .race-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
 
-        .action-btn {
-            background: linear-gradient(135deg, var(--primary), #1d4ed8);
-            color: white;
-            border: none;
-            border-radius: 30px;
-            padding: 0.8rem 1.8rem;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.95rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            box-shadow: 0 4px 15px rgba(59, 130, 246, 0.3);
-            white-space: nowrap;
-        }
+    .race-card:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
 
-        .action-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(59, 130, 246, 0.5);
-            filter: brightness(1.1);
-        }
+    .race-source {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--accent);
+    }
 
-        .action-btn:active {
-            transform: translateY(0);
-        }
+    .race-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 4px;
+    }
 
-        /* Filters Bar */
-        .filters-container {
-            display: flex;
-            justify-content: center;
-            gap: 0.8rem;
-            margin-bottom: 3rem;
-            flex-wrap: wrap;
-        }
+    .race-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.875rem;
+      color: var(--text-muted);
+    }
 
-        .filter-btn {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid var(--card-border);
-            color: var(--text-muted);
-            padding: 0.6rem 1.5rem;
-            border-radius: 30px;
-            font-family: 'Outfit', sans-serif;
-            font-size: 0.9rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            backdrop-filter: var(--glass-blur);
-        }
+    .race-distances {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
 
-        .filter-btn:hover {
-            color: var(--text-main);
-            border-color: rgba(255, 255, 255, 0.2);
-            background: rgba(255, 255, 255, 0.06);
-            transform: translateY(-2px);
-        }
+    .dist-badge {
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
 
-        .filter-btn.active {
-            background: var(--primary);
-            color: white;
-            border-color: var(--primary);
-            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
-        }
+    .race-link {
+      display: inline-block;
+      text-align: center;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
 
-        .race-grid {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            max-width: 900px;
-            margin: 0 auto;
-        }
+    .race-link:hover {
+      background: var(--accent);
+      color: #0f172a;
+    }
 
-        .race-card {
-            background: var(--card-bg);
-            border: 1px solid var(--card-border);
-            border-radius: 16px;
-            padding: 1.2rem 2rem;
-            backdrop-filter: var(--glass-blur);
-            transition: all 0.3s ease;
-            position: relative;
-            overflow: hidden;
-            display: flex;
-            flex-direction: row;
-            align-items: center;
-            justify-content: space-between;
-            gap: 2rem;
-            opacity: 0;
-            transform: translateX(-20px);
-        }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--text-muted);
+    }
 
-        .race-card.visible {
-            opacity: 1;
-            transform: translateX(0);
-        }
+    @media (max-width: 960px) {
+      .races-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
 
-        .race-card:hover {
-            transform: translateX(5px);
-            border-color: rgba(255, 255, 255, 0.15);
-            background: rgba(255, 255, 255, 0.05);
-        }
+    @media (max-width: 600px) {
+      .topbar-inner {
+        padding: 12px 14px;
+      }
 
-        .race-info-main {
-            display: flex;
-            align-items: center;
-            gap: 2rem;
-            flex: 1;
-        }
+      .app-title {
+        font-size: 1.45rem;
+      }
 
-        .date-section {
-            min-width: 140px;
-        }
+      .donate-btn {
+        padding: 7px 14px;
+        font-size: 0.875rem;
+      }
 
-        .date-badge {
-            background: rgba(59, 130, 246, 0.1);
-            color: var(--primary);
-            padding: 0.4rem 0.8rem;
-            border-radius: 8px;
-            font-weight: 600;
-            font-size: 0.85rem;
-            border: 1px solid rgba(59, 130, 246, 0.2);
-            white-space: nowrap;
-        }
+      .by-author {
+        font-size: 0.8rem;
+      }
 
-        .name-section {
-            flex: 1;
-        }
+      .container {
+        padding: 14px;
+      }
 
-        .race-name {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin-bottom: 0.25rem;
-        }
-
-        .race-details {
-            display: flex;
-            gap: 1.5rem;
-            align-items: center;
-        }
-
-        .info-item {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            color: var(--text-muted);
-            font-size: 0.85rem;
-        }
-
-        .distance-tag {
-            background: rgba(245, 158, 11, 0.1);
-            color: var(--secondary);
-            padding: 0.15rem 0.6rem;
-            border-radius: 6px;
-            font-weight: 600;
-            font-size: 0.75rem;
-            border: 1px solid rgba(245, 158, 11, 0.2);
-        }
-
-        /* Card Actions: Buttons & Icons */
-        .card-actions-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        /* Card Actions: Buttons & Icons */
-        .card-actions-wrapper {
-            display: flex;
-            align-items: center;
-            gap: 1rem;
-        }
-
-        .cta-btn {
-            background: var(--primary);
-            color: white;
-            text-decoration: none;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            text-align: center;
-            font-weight: 600;
-            font-size: 0.8rem;
-            transition: 0.3s;
-            border: none;
-            cursor: pointer;
-            white-space: nowrap;
-        }
-
-        .cta-btn:hover {
-            filter: brightness(1.2);
-            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
-        }
-
-        footer {
-            text-align: center;
-            padding: 4rem 2rem;
-            color: var(--text-muted);
-            font-size: 0.9rem;
-            border-top: 1px solid var(--card-border);
-            margin-top: 4rem;
-        }
-
-        /* Responsive adjustments */
-        @media (max-width: 768px) {
-            header { padding: 4rem 1.5rem 2rem; }
-            .container { padding: 1.5rem; }
-            .stats-grid {
-                grid-template-columns: repeat(3, 1fr);
-                gap: 1rem;
-            }
-            .search-bar-container {
-                flex-direction: column;
-                gap: 0.8rem;
-            }
-            .race-card {
-                flex-direction: column;
-                align-items: stretch;
-                gap: 1.2rem;
-                padding: 1.2rem;
-            }
-            .race-info-main {
-                flex-direction: column;
-                align-items: flex-start;
-                gap: 0.8rem;
-            }
-            .race-details {
-                flex-wrap: wrap;
-                gap: 0.8rem;
-            }
-            .card-actions-wrapper {
-                flex-direction: row;
-                justify-content: flex-end;
-                width: 100%;
-                margin-top: 0.5rem;
-                border-top: 1px solid rgba(255, 255, 255, 0.05);
-                padding-top: 0.8rem;
-            }
-            .cta-btn {
-                width: 100%;
-                padding: 0.6rem;
-            }
-        }
-    </style>
+      .races-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+    }
+  </style>
 </head>
 <body>
-
-    <div class="bg-glow">
-        <div class="glow-circle"></div>
-        <div class="glow-circle"></div>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <h1 class="app-title">Maratones</h1>
+      <div class="donate-group">
+        <a
+          href="https://sites.google.com/view/mariano-donar"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="donate-btn"
+        >❤️Donar❤️</a>
+        <span class="by-author">by Mariano Damian</span>
+      </div>
     </div>
+  </header>
 
-    <header>
-        <h1>BA Running</h1>
-        <p class="subtitle">El calendario más completo de maratones y carreras en Buenos Aires.</p>
-    </header>
+  <main class="container">
+    <section class="controls" aria-label="Filtros">
+      <input
+        type="search"
+        id="searchInput"
+        class="search-input"
+        placeholder="Buscar carrera, ciudad o distancia..."
+        autocomplete="off"
+      >
+      <div class="status-bar" id="statusBar">Cargando carreras...</div>
+    </section>
 
-    <main class="container">
-        <!-- Stats Dashboard -->
-        <div class="stats-grid">
-            <div class="stat-card">
-                <span class="stat-value" id="statCount">0</span>
-                <span class="stat-label">Carreras</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-value" id="statDistance">0K</span>
-                <span class="stat-label">Distancia Máx</span>
-            </div>
-            <div class="stat-card">
-                <span class="stat-value" id="statTypes">0</span>
-                <span class="stat-label">Categorías</span>
-            </div>
-        </div>
+    <section class="races-grid" id="racesGrid" aria-live="polite"></section>
+  </main>
 
-        <div class="race-grid" id="raceGrid">
-            <!-- Races will be injected here via JS -->
-        </div>
-    </main>
+  <script>
+    const racesGrid = document.getElementById('racesGrid');
+    const statusBar = document.getElementById('statusBar');
+    const searchInput = document.getElementById('searchInput');
+    const sourcePills = document.getElementById('sourcePills');
+    const refreshBtn = document.getElementById('refreshBtn');
 
-    <footer>
-        <p>&copy; 2026 BA Running. Todos los derechos reservados.</p>
-        <p style="margin-top: 0.5rem; font-size: 0.8rem; opacity: 0.6;">Las fechas pueden estar sujetas a cambios por parte de los organizadores.</p>
-    </footer>
+    /*INITIAL_DATA_START*/const INITIAL_DATA = {"updatedAt":"2026-12-28T01:42:43.839Z","races":[{"title":"Triatlón Toay 2026","date":"27 DIC 2026","location":"DIC 202610km200m20km2.5km500m5kmToay · La Pampa · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"San Silvestre 2026 - Buenos Aires Carnaval","date":"31 DIC 2026","location":"DIC 20268kmCiudad de Buenos Aires · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Maratón de Los Dos Años 2026","date":"31 DIC 2026","location":"DIC 202610km5kmRío Cuarto · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Triatlón Apronte Homenaje Adrián Andina 2027","date":"02 ENE 2027","location":"ENE 202720km5km750mLa Paz · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Triatlón Capitán Sarmiento 2027 - Fecha 2 del Campeonato de Triatlón Lagos de Buenos Aires","date":"03 ENE 2027","location":"NE 202710km2.5km5kmCapitán Sarmiento · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Circuito de Reyes 2027","date":"05 ENE 2027","location":"Reyes 202705 ENE 20278kmBahía Blanca · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Trail Nocturno Noche de Reyes 2027","date":"05 ENE 2027","location":"ENE 202710km5kmEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"North Trail OK Camp 2027","date":"08 ENE 2027","location":"ENE 2027Sin informaciónLas Ovejas · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Cross Country Villa del Dique 2027","date":"08 ENE 2027","location":"ENE 202715km3km8kmVilla del Dique · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Cruce Tandilia 2027","date":"08 ENE 2027","location":"KM VerticalTandil · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Campeonato Nacional Nocturno en Pareja Isidro Reyes 2027","date":"09 ENE 2027","location":"Reyes 202709 ENE 20271kmSanta María · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/ciclismo/"},{"title":"Acuatlón Villa Gesell 2027","date":"09 ENE 2027","location":"ENE 20272km4kmVilla Gesell · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/acuatlon/"},{"title":"MADRYN OPEN WATER - Desafio Punta Cuevas 2027","date":"09 ENE 2027","location":"ENE 20272.5km500mPuerto Madryn · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/aguas-abiertas/"},{"title":"Maratón de Reyes «Camilo Martino» 2027 - 61º Edición","date":"09 ENE 2027","location":"ENE 20272.5km7.5kmTrenque Lauquen · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Maratón Reyes Concordia 2027","date":"09 ENE 2027","location":"ENE 202710km5kmConcordia · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Carrera de Reyes - Zapala 2027 - I° Edición","date":"09 ENE 2027","location":"Edición09 ENE 202710km1km5kmZapala · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Maratón Nocturna de Reyes 2027","date":"09 ENE 2027","location":"ENE 202710km2km3km5kmAlicia · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Pino Hachado Trail 2027","date":"10 ENE 2027","location":"ENE 202715km30km7kmPino Hachado · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Maratón del Desierto 2027","date":"10 ENE 2027","location":"ENE 202710km15km5kmPinamar · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Agreste Patagonia 2027","date":"10 ENE 2027","location":"ENE 202712km6kmCerro Centinela · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Media Maratón Mar del Sur- Miramar 2027","date":"10 ENE 2027","location":"ENE 202721kmMar del Sud · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Desafío Don Luis 2027","date":"16 ENE 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Hinojo Corre 2027 - 1.ª edición","date":"16 ENE 2027","location":"ENE 20273km6kmHinojo · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Open Water Pinamar 2027","date":"16 ENE 2027","location":"ENE 20271.8km3.5kmPinamar · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Triatlón Internacional La Paz 2027","date":"16 ENE 2027","location":"InfantilesLa Paz · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"10K Open Sports Verano 2027","date":"16 ENE 2027","location":"ENE 202710km5kmMar del Plata · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Backyard Ultra Sparta 2027","date":"16 ENE 2027","location":"Sparta 202716 ENE 20276kmAlvear · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"City Cross Bajo las Estrellas 2027","date":"16 ENE 2027","location":"ENE 202711km5kmLuján · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Aguas Abiertas Bahía de los Palos 2027 - 2da edición","date":"17 ENE 2027","location":"ENE 20271.2km2.5km3.8km500mTrevelin · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Desafío Ruta 70 2027","date":"17 ENE 2027","location":"ENE 202760km85kmEl Maitén · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"NOA Race 2027","date":"17 ENE 2027","location":"ENE 20275kmSan Salvador de Jujuy · Jujuy · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/carrera-con-obstaculos/"},{"title":"Alem Rural Running 2027 - 1ª Edición","date":"17 ENE 2027","location":"ENE 202712km2km6kmLeandro N. Alem SL · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Circuito del NOA de Aguas Abiertas 2027 - 3° Fecha","date":"17 ENE 2027","location":"ENE 20271km2km4km500m6kmEl Carmen · Jujuy · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/aguas-abiertas/"},{"title":"Cross del Campamentista 2027","date":"17 ENE 2027","location":"ENE 202710km1km5kmSan José · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Manantial Chico Trail Running 2027","date":"17 ENE 2027","location":"ENE 202717km8kmCte. Luis Piedrabuena · Santa Cruz · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Circuito Maratones La Costa 2027 - 1° Fecha","date":"17 ENE 2027","location":"ENE 202710km1km5kmSanta Teresita · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Ochentosa Run Pinamar 2027","date":"23 ENE 2027","location":"ENE 20271km3km8kmPinamar · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Alturas de Punilla 2027 - La Nocturna Segunda Edición","date":"23 ENE 2027","location":"ENE 202715km5km8kmLa Cumbre · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Azul – Aguas Abiertas 2027","date":"23 ENE 2027","location":"ENE 20271.5km3km500m6kmCortaderas · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"Empalme Night Run 2027","date":"23 ENE 2027","location":"Empalme Villa Constitución · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Huergo Night Run 2027","date":"23 ENE 2027","location":"ENE 202712km6kmIngeniero Huergo · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"El Ceibo Backyard Ultra 2027 - 5ta edición","date":"23 ENE 2027","location":"ENE 20276.7kmDolores · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Cruce a Nado Lago Aluminé 2027","date":"23 ENE 2027","location":"ENE 20271km3.2kmVilla Pehuenia · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Actitud Solidaria 2027","date":"23 ENE 2027","location":"ENE 202710km1km5kmNecochea · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Ochentosa Run Pinamar 2027","date":"23 ENE 2027","location":"ENE 20271km3km8kmPinamar · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Sunset Trail Nocturno 2027","date":"23 ENE 2027","location":"ENE 202714km3.5km7kmCaraguatay · Misiones · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Gesell Corre de Noche 2027 - 19.ª edición","date":"23 ENE 2027","location":"ENE 20271km3km6kmVilla Gesell · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Nocturna de Claromecó 2027","date":"23 ENE 2027","location":"ENE 20275km8kmClaromecó · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"La Gaceta Trail 2027 - Edición Tafí","date":"24 ENE 2027","location":"Tafí24 ENE 202721kmTafí del Valle · Tucumán · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Maratón Calle Angosta 2027","date":"24 ENE 2027","location":"ENE 202710km21km3km5kmVilla Mercedes · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Triatlón Escape de la Isla Huemul 2027","date":"24 ENE 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/triatlon/"},{"title":"Travesía del Turista 2027 - 9° edición","date":"24 ENE 2027","location":"Jardín América · Misiones · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Desafío Uniendo Pueblos 2027 - Edición #34","date":"24 ENE 2027","location":"ENE 202710km15km30kmLobos · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Aguas Abiertas Lago de Salto Grande Concordia 2027","date":"24 ENE 2027","location":"ENE 20271.5km3kmConcordia · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"Tetratlón San Rafael 2027","date":"24 ENE 2027","location":"El Nihuil · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/tetratlon/"},{"title":"Cruce a Nado Lago Cochicó 2027","date":"24 ENE 2027","location":"Cochicó 202724 ENE 20271km3kmGuaminí · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"Triatlón Rural Coronel Pringles 2027 - 24° Edición Jorge Raúl CONONO Gonzalez","date":"24 ENE 2027","location":"ENE 202717km4km600mCoronel Pringles · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Corrida Internacional Diario Crónica 2027","date":"30 ENE 2027","location":"NE 202711km16km6kmComodoro Rivadavia · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Pozo de las Luciérnagas 2027","date":"30 ENE 2027","location":"ENE 202710km15km3kmAbasto · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Marisol Corre 2027","date":"30 ENE 2027","location":"Corre 202730 ENE 20274km8kmOriente · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Fighiera Corre 2027","date":"30 ENE 2027","location":"Corre 202730 ENE 20274km8kmFighiera · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Totoral Corre de Noche 2027","date":"30 ENE 2027","location":"ENE 202710km4kmVilla del Totoral · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Maratón Nocturna San Agustín 2027","date":"30 ENE 2027","location":"ENE 20274km8kmSan Agustín · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Madryn Corre de Noche 2027","date":"30 ENE 2027","location":"ENE 202710km5kmPuerto Madryn · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Zapala Night Run 2027","date":"30 ENE 2027","location":"Run 202730 ENE 202715km8kmZapala · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Triatlón Cross de Lago Rosario 2027","date":"31 ENE 2027","location":"ENE 202710km20km2.5km5kmTrevelin · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/triatlon/"},{"title":"Trail Aniversario Ramón Castro 2027","date":"31 ENE 2027","location":"ENE 202712km21km6kmRamón Castro · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"ENTRE JARILLAS TRAIL 2027","date":"31 ENE 2027","location":"IL 202731 ENE 20276kmNeuquén Capital · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Vikelas Aguas Abiertas 2027","date":"31 ENE 2027","location":"San Martín de los Andes · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Desafío Lago Mari Menuco 2027 - 11va Edición","date":"06 FEB 2027","location":"Lago Mari Menuco · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Night Run San Juan 2027 - Segunda Edición","date":"06 FEB 2027","location":"FEB 202717km2km8kmCiudad de San Juan · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Achiras Trail 2027","date":"06 FEB 2027","location":"FEB 202715km3km7kmAchiras · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"El Turbio Trail Race 2027","date":"06 FEB 2027","location":"FEB 202717km35kmLago Puelo · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Tunuyán Corre 2027 - 2da Edición","date":"06 FEB 2027","location":"Edición06 FEB 202710km5kmTunuyán · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Carrera Nocturna Chichinales 2027","date":"06 FEB 2027","location":"FEB 202710km5kmChichinales · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Carrera Fluo 2027","date":"06 FEB 2027","location":"B 202711km2km5kmSan Miguel del Monte · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Corrida Centenario 2027","date":"06 FEB 2027","location":"FEB 202710km5kmCentenario · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Chiva´s Trail 2027","date":"07 FEB 2027","location":"FEB 202712km26km42km6km7kmLas Leñas · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Correcaminata por la Vida 2027 - 11ra. Edición","date":"07 FEB 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Cruce de los Valles MTB 2027","date":"07 FEB 2027","location":"MTB 202707 FEB 202725km40kmUshuaia · Tierra del fuego · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Cruce de los Valles - Trail 2027","date":"07 FEB 2027","location":"Trail 202707 FEB 202715km25kmUshuaia · Tierra del fuego · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Desafío Los Alerces 2027","date":"07 FEB 2027","location":"Parque Nacional Los Alerces · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"El Bolsón 10K 2027","date":"07 FEB 2027","location":"K 202707 FEB 202710kmEl Bolsón · Río Negro · Sur","distances":["10K"],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Maratón Acuática 2027 - Fecha 3","date":"07 FEB 2027","location":"La Florida · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Mula Trail 2027","date":"07 FEB 2027","location":"FEB 202715km20km27km8kmSan Javier · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Rally en Parejas 2027 - 3ra Edición","date":"07 FEB 2027","location":"FEB 202730km60kmCoronel Belisle · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Trail Costa del Malleo 2027","date":"07 FEB 2027","location":"EB 202712km25km6kmJunín de los Andes · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Triatlón de la Costa 2027","date":"07 FEB 2027","location":"Costa 202707 FEB 2027100km36kmViedma · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/triatlon/"},{"title":"Triatlón de Puan 2027","date":"07 FEB 2027","location":"FEB 202710km1.5km20km40km5km750mPuán · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Triatlón Entre 100 Amigos 2027","date":"07 FEB 2027","location":"FEB 2027100km50kmCapitán Sarmiento · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Vuelta a los Molinos 2027","date":"07 FEB 2027","location":"Molinos 202707 FEB 20271kmAchiras · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Desafío del Espigón - Aguas Abiertas 2027","date":"07 FEB 2027","location":"FEB 20271.5km3.5kmMonte Hermoso · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"Correr X Pasión 2027","date":"07 FEB 2027","location":"FEB 202710km5kmPlayas Doradas · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Corrida del Verano 2027 - 35ta. Edición","date":"07 FEB 2027","location":"Edición07 FEB 202710km5kmRada Tilly · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Saucony Sunset Run 2027 Vicente López, Buenos Aires Ver más","date":"13 Feb 2027","location":"","distances":["8k","3k"],"source":"Club de Corredores","url":"https://www.clubdecorredores.com/carreras/538/Saucony-Sunset-Run/"},{"title":"Hi Race Nocturna 2027 - 3.ª edición","date":"13 FEB 2027","location":"FEB 202712km6kmSierras Bayas · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Triatlón Internacional Vendimia 2027 - 41.ª edición","date":"13 FEB 2027","location":"FEB 202710km20km40km5kmMendoza · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"LANIN EXTREMO 2027","date":"13 FEB 2027","location":"Junín de los Andes · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Desafío Nocturno Santa Catalina 2027 - 2° Edición","date":"13 FEB 2027","location":"FEB 202721km5kmSanta Catalina · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"La Nocturna de la Colonia 2027","date":"13 FEB 2027","location":"Colonia Julia y Echarren · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Night Cross Anisacate 2027","date":"13 FEB 2027","location":"FEB 202714km4km8kmAnisacate · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Tierras del Sur 2027","date":"13 FEB 2027","location":"InfantilesAlejandro Korn · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Potrero Night Desafío al Mirador 2027","date":"13 FEB 2027","location":"Potrero de los Funes · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Noetinger Night Run 2027","date":"13 FEB 2027","location":"Run 202713 FEB 202710km5kmNoetinger · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Corrida Aniversario H. Lagos 2027 - 116° Aniversario","date":"14 FEB 2027","location":"FEB 202710km5kmCoronel Hilario Lagos · La Pampa · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"El Jumeal 2027","date":"14 FEB 2027","location":"San Fernando del Valle de Catamarca · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/aguas-abiertas/"},{"title":"Triatlón del Bosque 2027","date":"14 FEB 2027","location":"FEB 202720km5km750mLago Puelo · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/triatlon/"},{"title":"Triatlón Olímpico Chascomús 2027","date":"14 FEB 2027","location":"FEB 202710km1.5km40kmChascomús · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Desafío 10K Río Mayo 2027","date":"14 FEB 2027","location":"Río Mayo 202714 FEB 202710kmRío Mayo · Chubut · Sur","distances":["10K"],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/carrera-con-obstaculos/"},{"title":"Cruce del Nahuel Huapi 2027","date":"16 FEB 2027","location":"FEB 20278kmSan Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"La Misión Race 2027","date":"18 FEB 2027","location":"Villa La Angostura · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"El Paso Austral 2027","date":"19 FEB 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Rally Del Viento a los Andes 2027","date":"19 FEB 2027","location":"FEB 2027136km53km73kmHuinganco · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Aconcagua Ultra Trail 2027","date":"20 FEB 2027","location":"Los Penitentes · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"La Vuelta al Pago 2027 - Premio Sergio Hoffman","date":"20 FEB 2027","location":"Hoffman20 FEB 202710km4kmAyacucho · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Trail Fiesta Nacional de la Sal 2027 - 1° Edición","date":"20 FEB 2027","location":"FEB 202710km5kmGeneral San Martín · La Pampa · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Vuelta a la Isla Solitaria 2027","date":"20 FEB 2027","location":"FEB 20271km2km3km500m5kmEl Calafate · Santa Cruz · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Circuito OWA: Vuelta a la Huemul 2027 - 10.º aniversario","date":"20 FEB 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Penitentes Trail & Sunset 2027","date":"20 FEB 2027","location":"FEB 202710km5kmLos Penitentes · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Cross al Atardecer 2027","date":"20 FEB 2027","location":"FEB 202714km3km6kmJauregui · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío del Lago - Cross Race 2027","date":"20 FEB 2027","location":"FEB 202710km5kmInfantilesEmbalse · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Prueba Atlética del Cachencho 2027 - 41° Edición","date":"20 FEB 2027","location":"FEB 202710km3.5km5kmFederal · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"La Carrera del Mar 2027","date":"20 FEB 2027","location":"Mar 202720 FEB 202710kmPehuén Co · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Trail Aventura General Las Heras Nocturno 2027","date":"20 FEB 2027","location":"FEB 20271.8km9.5kmGeneral Las Heras · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Half Triatlón Almafuerte 2027","date":"21 FEB 2027","location":"FEB 20271.9km21km90kmAlmafuerte · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"IronMan 5150 Jujuy 2027","date":"21 FEB 2027","location":"San Salvador de Jujuy · Jujuy · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/triatlon/"},{"title":"Isquitipe Trail 2027","date":"21 FEB 2027","location":"Río Ceballos · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Tandil Run Fest 2027","date":"21 FEB 2027","location":"FEB 202710km21km42km5kmTandil · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Triatlón Aniversario Comodoro Rivadavia 2027 - 2da. Edición","date":"21 FEB 2027","location":"Comodoro Rivadavia · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/triatlon/"},{"title":"4 Refugios 2027","date":"26 FEB 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Carrera Nocturna Sonder 2027 - XXIII Edición","date":"27 FEB 2027","location":"FEB 202710km4kmVilla del Rosario · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"La Vuelta Alpa Corral 2027","date":"27 FEB 2027","location":"FEB 202714km21km7kmAlpa Corral · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Los Túneles Trail Puro 2027","date":"27 FEB 2027","location":"FEB 202713km25km8kmLa Merced · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Cruce a Nado Lago Traful 2027 - 1ra Edición","date":"27 FEB 2027","location":"Edición27 FEB 20273.3kmVilla Traful · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/aguas-abiertas/"},{"title":"Travesía al Infiernillo 2027 - Segunda Edición","date":"27 FEB 2027","location":"EB 202710km15km6kmComodoro Rivadavia · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"La Vuelta Alpa Corral MTB 2027","date":"28 FEB 2027","location":"B 202728 FEB 202730km60kmAlpa Corral · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Mar del Plata Trail Run 2027 - 3ra EDICIÓN","date":"28 FEB 2027","location":"N28 FEB 202712km21km6kmMar del Plata · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Media Maratón Internacional de Pinamar 2027","date":"28 FEB 2027","location":"FEB 202710km21km5kmPinamar · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Aguas Abiertas y Acuatlón Melincué 2027 - 2° Edición","date":"28 FEB 2027","location":"Edición28 FEB 20271.5km3kmMelincué · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"DESAFÍO DEL LAGO 2027","date":"04 MAR 2027","location":"Lago Puelo · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"Oceanman Córdoba 2027","date":"05 MAR 2027","location":"MAR 202710km20km2km5kmEmbalse · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Ultra Alpina 2027","date":"05 MAR 2027","location":"MAR 202712km24km42km60kmVilla Alpina · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Move 2027 - Trail running","date":"05 MAR 2027","location":"MAR 202725km9kmHuinganco · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Corsa Tana 2027","date":"06 MAR 2027","location":"Tana 202706 MAR 202715km5kmToay · La Pampa · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Meraky Stage Race 2027","date":"06 MAR 2027","location":"MAR 202714km25kmLa Cumbre · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Triatlón Sprint Ciudad Azul 2027","date":"06 MAR 2027","location":"MAR 202720km5km750mInfantilesAzul · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Desafío MOVE MTB 2027 - Mountain Bike","date":"06 MAR 2027","location":"Bike06 MAR 202728km78kmHuinganco · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Chicas en Bike 2027 - 11ra. Edición","date":"06 MAR 2027","location":"Edición06 MAR 202715km30kmRada Tilly · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Balcarce Corre Night 2027","date":"06 MAR 2027","location":"Night 202706 MAR 202713km8kmBalcarce · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Women Night Run 2027 - SEX","date":"06 MAR 2027","location":"SEX06 MAR 20273km8kmVicente López · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Corrida Ciudad de Cipolletti 2027 - 41° Edición","date":"06 MAR 2027","location":"Edición06 MAR 202710km4kmCipolletti · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Desafío del Cóndor MTB 2027","date":"07 MAR 2027","location":"R 2027Sin información28 de Noviembre · Santa Cruz · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Triatlón La Florida 2027 - 3° Edición","date":"07 MAR 2027","location":"Malargüe · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"El Bolsón Ultra Trail 2027","date":"07 MAR 2027","location":"R 202715km22km35km50km7kmEl Bolsón C · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Triatlón de Junín 2027","date":"07 MAR 2027","location":"AR 202710km1.5km20km40km5km750mJunín · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Media Maratón Santa Fe 2027","date":"07 MAR 2027","location":"MAR 202710km21km5kmSanta Fe Capital · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Cross Aventura Melincué 2027","date":"07 MAR 2027","location":"MAR 202712km6kmMelincué · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Max Race Reserva El Destino 2027","date":"07 MAR 2027","location":"MAR 202714km25km8kmMagdalena · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/disciplinas-combinadas/"},{"title":"La Carrera de la Mujer Necochea 2027 - 15°","date":"07 MAR 2027","location":"MAR 202712km3km6kmNecochea · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"MTB KIÑEWN 2027","date":"07 MAR 2027","location":"EWN 202707 MAR 202730km60kmOlavarría · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Bariloche100 Ultra Trail 2027","date":"12 MAR 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"La Villa Trail Race 2027","date":"13 MAR 2027","location":"Villa General Belgrano · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Tian Titán Race OCR 2027","date":"13 MAR 2027","location":"MAR 20271km5km8.5kmChumbicha · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/carrera-con-obstaculos/"},{"title":"Adventure Race Tandil 2027","date":"14 MAR 2027","location":"MAR 202715km2.5km27km8kmTandil · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Triatlón Olímpico ISS 2027","date":"14 MAR 2027","location":"Mar del Plata · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Gran Fondo Mendoza 2027 - 2° Edición","date":"14 MAR 2027","location":"Edición14 MAR 2027110km50kmMendoza · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Media Maratón Ciudad de Carlos Paz 2027","date":"14 MAR 2027","location":"InfantilesVilla Carlos Paz · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Running Team Cup 2027","date":"14 MAR 2027","location":"Cup 202714 MAR 202710km27kmCaviahue · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Valle de la Luna Trail 2027","date":"14 MAR 2027","location":"MAR 202712km21km7kmValle de la Luna · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Huasi Trail 2027","date":"14 MAR 2027","location":"Las Albahacas · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Corrida Zona Cero 2027 - 16ta. Edición","date":"14 MAR 2027","location":"AR 202710km21km5kmComodoro Rivadavia · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Desafío Aniversario Valle Azul 2027","date":"14 MAR 2027","location":"MAR 202722km30km60kmValle Azul · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Rally Tricao Malal 2027","date":"14 MAR 2027","location":"MAR 202710km30km45kmTricao Malal · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Nado Altas Cumbres 2027","date":"19 MAR 2027","location":"MAR 20271km2km3kmLas Tapias · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Trail Bajo la Luna 2027","date":"19 MAR 2027","location":"Villa San Agustín · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Run Altas Cumbres 2027","date":"20 MAR 2027","location":"Villa Cura Brochero · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Liebig – Colón – Circuito OWA 2027 - Final del Grand Prix OWA 2026/27","date":"20 MAR 2027","location":"OWA 2026/2720 MAR 202710kmLiebig · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Carrera de Bomberos Lincoln 2027 - 5ta Edición","date":"20 MAR 2027","location":"MAR 202710km5kmInfantilesLincoln · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Gran Fondo Vendimia 2027","date":"21 MAR 2027","location":"MAR 2027130km30km60kmLuján de Cuyo · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Open Water Colón 2027 - Final Circuito OWA 2026/27","date":"21 MAR 2027","location":"MAR 2027150m2.5km350m5kmColón · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Paraje Los Indios Trail 2027","date":"21 MAR 2027","location":"MAR 202713km21km5kmGeneral Alvear Ms · Misiones · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Vuelta Altas Cumbres 2027","date":"21 MAR 2027","location":"Villa Cura Brochero · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Tafi Trail 2027","date":"21 MAR 2027","location":"MAR 202712km21km35km6kmEl Mollar · Tucumán · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Triatlón de Claromecó 2027","date":"21 MAR 2027","location":"Claromecó · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Cabeza del Indio Cross Trail 2027 - 13ra Edición","date":"26 MAR 2027","location":"MAR 202710km21km5kmEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Travesía de los Cerros 2027","date":"27 MAR 2027","location":"Villa La Angostura · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"10K Bomberos Voluntarios Benito Juárez 2027 - 5ta edición","date":"28 MAR 2027","location":"MAR 202710km5kmBenito Juárez · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Desafío al Cristo Rey 2027","date":"28 MAR 2027","location":"MAR 2027Sin informaciónTupungato · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"La Trochita Race 2027","date":"28 MAR 2027","location":"Race 202728 MAR 202715km25kmEsquel · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"10K Bomberos Voluntarios Benito Juárez 2027 - 5ta edición","date":"28 MAR 2027","location":"MAR 202710km5kmBenito Juárez · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Jujuy Fuerza Sagrada by Utmb 2027","date":"01 ABR 2027","location":"Purmamarca · Jujuy · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Reto al Cañón del Atuel 2027","date":"03 ABR 2027","location":"BR 202712km22km30km42km6kmSan Rafael · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"XTrail Series - Huayco 2027","date":"03 ABR 2027","location":"ABR 202716km30km8kmBialet Massé · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Maratón Internacional de Formosa 2027","date":"04 ABR 2027","location":"BR 202710km21km42kmCiudad de Formosa · Formosa · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/running/"},{"title":"L’Étape Argentina by Tour de France 2027","date":"04 ABR 2027","location":"ABR 2027134km64kmCiudad de Córdoba · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Desafío Power 2027","date":"04 ABR 2027","location":"ABR 202712km21km6kmPuerto Yeruá · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Patagonia RUN 2027","date":"07 ABR 2027","location":"San Martín de los Andes · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Isquitipe Extremo – Backyard Ultra 2027","date":"10 ABR 2027","location":"ABR 20276.706kmRío Ceballos · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Ultramaratón Mar del Plata 2027 - Campeonato Continental 100 Km – OPEN RACE","date":"10 ABR 2027","location":"ACE10 ABR 2027100km50kmMar del Plata · Buenos Aires · Centro","distances":["100Km"],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Costera Trail 2027","date":"11 ABR 2027","location":"ABR 202710km21km30km5kmSanta Elena · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Ironman 70.3 San Juan 2027","date":"11 ABR 2027","location":"Ciudad de San Juan · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Maratón Ciudad de Malargüe 2027","date":"11 ABR 2027","location":"ABR 202710km21km42kmMalargüe · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Nido del Águila Rally Marathon MTB 2027 - 4° Edición","date":"11 ABR 2027","location":"ABR 2027103km45kmAnquincila · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/ciclismo/"},{"title":"Cross Tandil 2027","date":"11 ABR 2027","location":"ABR 202710km15km5kmTandil · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Maratón Héroes de Malvinas 2027 - Edición Especial: 45 años de la Gesta de Malvinas","date":"11 ABR 2027","location":"ABR 202710km3km5kmCiudad de Córdoba · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Andes Trail 2027 - Primera Edición","date":"18 ABR 2027","location":"ABR 202715km30km50km8kmLas Heras · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Buffo 2027","date":"18 ABR 2027","location":"ABR 202712km21km30km5kmUnquillo · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Héroes de Malvinas 2027","date":"18 ABR 2027","location":"ABR 202710km1km5kmSan Rafael · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Fiambala Desert Trail 2027","date":"19 ABR 2027","location":"BR 2027100km10km21km35km50kmFiambalá · Catamarca · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Hoka Run 2027","date":"25 ABR 2027","location":"ABR 202710km4kmNeuquén Capital · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Vuelta del Limón 2027 - 5° Edición","date":"25 ABR 2027","location":"Edición25 ABR 202735km50kmTafí Viejo · Tucumán · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/ciclismo/"},{"title":"Willow Trail Race 2027","date":"25 ABR 2027","location":"ABR 202712km21km5kmSauce Montrull · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Champa Ultra Race 2027","date":"30 ABR 2027","location":"InfantilesSan Javier · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Río Pinto Trail 2027","date":"01 MAY 2027","location":"MAY 202715km25km35km7kmLa Cumbre · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafio Wayra – Edición Otoño 2027 - Otoño Cross Trail","date":"01 MAY 2027","location":"Trail01 MAY 202712km21km7kmEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Desafío Río Pinto 2027","date":"02 MAY 2027","location":"MAY 202730km90kmLa Cumbre · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"Maratón de Mendoza 2027","date":"02 MAY 2027","location":"MAY 202710km21km42km4kmMendoza · Mendoza · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"10K San Juan 2027","date":"09 MAY 2027","location":"MAY 202710km3km5kmCiudad de San Juan · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Somos Bosque Edición XCO 2027","date":"09 MAY 2027","location":"MAY 2027Sin informaciónEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/ciclismo/"},{"title":"Desafío Capri 2027","date":"15 MAY 2027","location":"MAY 202712km17km21km38km50kmEsquel · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Raid de los Andes 2027","date":"15 MAY 2027","location":"AY 202712km24kmSan Salvador de Jujuy · Jujuy · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Valhöll Ultra Trail 2027 - Villa General Belgrano","date":"16 MAY 2027","location":"InfantilesVilla General Belgrano · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Bachicha Trail 2027","date":"23 MAY 2027","location":"MAY 202710km22km37kmBalcarce · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Merlo Ultra Trail 2027 - 5° Edición","date":"04 JUN 2027","location":"Villa de Merlo · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Turmalina Ultra Run 2027","date":"05 JUN 2027","location":"InfantilesLa Falda · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"AVENTURA PATAGONICA 2027 - 15ta Edición","date":"06 JUN 2027","location":"UN 202710km21km5kmComodoro Rivadavia · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Maratón Internacional de la Bandera 2027 - Edición 25°","date":"27 JUN 2027","location":"JUN 202710km42kmRosario · Santa Fe · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Nono Trail Run 2027 - 6° edición","date":"10 JUL 2027","location":"JUL 202712km23km42km60kmNono · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Vuelta al Lago Epecuén 2027","date":"11 JUL 2027","location":"JUL 202711km21km30km60kmCarhué · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"CORRIDA DÍA DE LA AMISTAD 2027 - 15ta Edición","date":"17 JUL 2027","location":"Edición17 JUL 202710km5kmRada Tilly · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Maratón de San Juan 2027","date":"25 JUL 2027","location":"Ciudad de San Juan · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Aventura OSX 2027 - 3ra Edición","date":"08 AGO 2027","location":"AGO 202710km21km5kmRada Tilly · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Trasla Trail 2027","date":"15 AGO 2027","location":"AGO 202710km16km25km5kmLas Rabonas · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Media Maratón de Buenos Aires 2027","date":"22 AGO 2027","location":"AGO 202721kmCiudad de Buenos Aires · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Destino Madryn 2027","date":"05 SEP 2027","location":"Puerto Madryn · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"The North Face Endurance Challenge 2027","date":"05 SEP 2027","location":"EP 202710km21km35km50kmLa Cumbrecita · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío Punta Negra 2027","date":"10 SEP 2027","location":"Dique Punta Negra · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Tierras del Diablo 2027","date":"12 SEP 2027","location":"SEP 202711km20km30kmBalcarce · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"ULTRA ODISSEA EL PASO DE LA ARENA 2027","date":"19 SEP 2027","location":"Colonia Crespo · Entre Ríos · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Maratón de Buenos Aires 2027 - Maratón Internacional de Buenos Aires 2027","date":"19 SEP 2027","location":"SEP 202742kmCiudad de Buenos Aires · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Vuelta al Cerro Curamalal 2027","date":"03 OCT 2027","location":"OCT 202740km70kmPigüe · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"TRAIL DEL VIENTO 2027","date":"09 OCT 2027","location":"KM VerticalHuinganco · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Ultra Trail Amanecer Comechingón 2027","date":"09 OCT 2027","location":"Villa Yacanto de Calamuchita · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Desafío El Manso 2027","date":"10 OCT 2027","location":"OCT 202715km21km7kmEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Qhapaqñan Trail 2027","date":"10 OCT 2027","location":"OCT 202715km22km3km42km9kmCafayate · Salta · Norte","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/norte/disciplina/trail-running/"},{"title":"Ultra Fitz Roy 2027","date":"15 OCT 2027","location":"El Chaltén · Santa Cruz · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Desafío Valle de La Luna 2027 - 5ta EDICIÓN","date":"30 OCT 2027","location":"Parque Provincial Ischigualasto · San Juan · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/ciclismo/"},{"title":"K42 Villa La Angostura 2027","date":"04 NOV 2027","location":"GrandKVilla La Angostura · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Corrida Ciudad de Esquel 2027","date":"06 NOV 2027","location":"Esquel 202706 NOV 202710km5kmEsquel · Chubut · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"Xtreme Race 2027 - Edición 13","date":"07 NOV 2027","location":"Villa Giardino · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"Patagonia Bariloche by UTMB 2027","date":"17 NOV 2027","location":"San Carlos De Bariloche · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Osde Ultra Trail 2027","date":"21 NOV 2027","location":"Alpa Corral · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/trail-running/"},{"title":"El Cruce 2027 - Saucony","date":"04 DIC 2027","location":"DIC 2027100kmVilla La Angostura · Neuquén · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"AFyDA es Desafío 2027","date":"05 DIC 2027","location":"DIC 202710km21km3kmEl Bolsón · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/running/"},{"title":"USHUAIA TRAIL RACE 2027","date":"17 DIC 2027","location":"DIC 202710km15km21km30km42kmUshuaia · Tierra del fuego · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/trail-running/"},{"title":"Aguas Abiertas Nocturnas 2027","date":"","location":"Nocturnas 20271.5km750mLuján · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/aguas-abiertas/"},{"title":"Maratón Acuática 2027 - 2° Fecha","date":"","location":"Fecha1.5km3km450m4.5kmLa Florida · San Luis · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/natacion/"},{"title":"Atardecer Tandilense 2027","date":"","location":"Atardecer Tandilense 202710kmTandil · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"Triatlón del Paraíso 2027","date":"","location":"Paraíso 202720km500m5kmLaprida · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Abierto de la República - Triatlón 2027 - Fecha 3","date":"","location":"Fecha 310km20km40kmAlmafuerte · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/triatlon/"},{"title":"Maratón Fiesta Coscoína 2027 - 31° edición","date":"","location":"Cosquín · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"La Puente a Puente 2027","date":"","location":"La Puente a Puente 202710km5kmViedma · Río Negro · Sur","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/sur/disciplina/natacion/"},{"title":"HYROX Buenos Aires 2027","date":"","location":"Aires 20278kmCiudad de Buenos Aires · Buenos Aires · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"A Pampa Traviesa 2027","date":"","location":"Santa Rosa de Calamuchita · Córdoba · Centro","distances":[],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"New Balance 42K Córdoba 2027","date":"","location":"Ciudad de Córdoba · Córdoba · Centro","distances":["42K"],"source":"Calendario de Carreras","url":"https://calendariodecarreras.ar/centro/disciplina/running/"},{"title":"San Silvestre","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/san-silvestre"},{"title":"Maratón del Desierto","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-del-desierto"},{"title":"10K Open Sports","date":"","location":"","distances":["10K"],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/10k-open-sports"},{"title":"Ochentosa Run (Pinamar)","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/ochentosa-run-pinamar"},{"title":"Gesell Corre de Noche","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/gesell-corre-de-noche"},{"title":"Women Night Run Sex","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/women-night-run-sex"},{"title":"La Carrera de la Mujer (Necochea)","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/la-carrera-de-la-mujer-necochea"},{"title":"10K New Balance","date":"","location":"","distances":["10K"],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/10k-new-balance"},{"title":"21K de Carlos Paz","date":"","location":"","distances":["21K"],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/21k-de-carlos-paz"},{"title":"Maratón de Mendoza","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-mendoza"},{"title":"Maratón de Rosario","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-rosario"},{"title":"Maratón de San Juan","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-san-juan"},{"title":"21K de Buenos Aires","date":"","location":"","distances":["21K"],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/21k-de-buenos-aires"},{"title":"Maratón de Buenos Aires","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-buenos-aires"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/10k-new-balance#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/women-night-run-sex#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-san-juan#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/la-carrera-de-la-mujer-necochea#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/gesell-corre-de-noche#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/10k-open-sports#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-del-desierto#itemCommentsAnchor"},{"title":"0 Comment","date":"","location":"","distances":[],"source":"Corro.com.ar","url":"https://www.corro.com.ar/carreras/maraton-de-rosario#itemCommentsAnchor"}]};/*INITIAL_DATA_END*/
 
-    <script>
-        const defaultRaces = [
-            { id: 1, date: '17 de Mayo', name: '21K Tres Ciudades', distance: '21K', location: 'La Plata / Berisso', link: 'https://carrerascentro.ar/', type: 'Road' },
-            { id: 2, date: '17 de Mayo', name: 'NB 25K Buenos Aires', distance: '25K', location: 'Palermo, CABA', link: 'https://sportsfacilities.com.ar/', type: 'Road' },
-            { id: 3, date: '30 de Mayo', name: 'Maratón de Montaña M42', distance: '42K Trail', location: 'Villa Ventana, BA', link: 'https://fcproducciones.com.ar/', type: 'Trail' },
-            { id: 4, date: '14 de Junio', name: '21K La Plata', distance: '21K / 10K', location: 'La Plata, Prov. BA', link: 'https://carrerascentro.ar/', type: 'Road' },
-            { id: 5, date: '21 de Junio', name: '21K Olímpicos', distance: '21K / 10K', location: 'Costanera Sur, CABA', link: 'https://carrerascentro.ar/', type: 'Road' },
-            { id: 6, date: '05 de Julio', name: 'Bachicha Trail', distance: '37K Trail', location: 'Balcarce, Prov. BA', link: 'https://carrerascentro.ar/', type: 'Trail' },
-            { id: 7, date: '02 de Agosto', name: 'NB 15K Buenos Aires', distance: '15K', location: 'Palermo, CABA', link: 'https://sportsfacilities.com.ar/', type: 'Road' },
-            { id: 8, date: '23 de Agosto', name: 'Media Maratón de Buenos Aires', distance: '21K', location: 'Figueroa Alcorta, CABA', link: 'https://www.maratondebuenosaires.com/', type: 'Road' },
-            { id: 9, date: '06 de Septiembre', name: 'NB Trail Tandil', distance: '21K Trail', location: 'Tandil, Prov. BA', link: 'https://sportsfacilities.com.ar/', type: 'Trail' },
-            { id: 10, date: '20 de Septiembre', name: 'Maratón de Buenos Aires', distance: '42K', location: 'CABA', link: 'https://www.maratondebuenosaires.com/', type: 'Road' },
-            { id: 11, date: '11 de Octubre', name: 'Tierras del Diablo', distance: '50K Trail', location: 'Balcarce, Prov. BA', link: 'https://carrerascentro.ar/', type: 'Trail' },
-            { id: 12, date: '25 de Octubre', name: 'M10K McDonald\'s', distance: '10K', location: 'Puerto Madero, CABA', link: 'https://www.m5k.com.ar/', type: 'Road' },
-            { id: 13, date: '01 de Noviembre', name: 'Ventania Trail', distance: '21K Trail', location: 'Villa Ventana, BA', link: 'https://carrerascentro.ar/', type: 'Trail' },
-            { id: 14, date: '15 de Noviembre', name: 'San Martín Corre por Zaira', distance: '8K / 4K', location: 'Campus Miguelete (UNSAM), San Martín', link: 'https://unsam.edu.ar/', type: 'Road' },
-            { id: 15, date: 'Noviembre', name: 'Ironman 70.3 MDP', distance: '21K (Run)', location: 'Mar del Plata, BA', link: 'https://www.ironman.com/im703-mar-del-plata', type: 'Triathlon' }
-        ];
+    let allRaces = INITIAL_DATA.races || [];
+    let activeSource = 'all';
 
-        let prevStats = { count: 0, distance: 0, types: 0 };
+    function cleanText(str) {
+      return String(str || '').replace(/\s+/g, ' ').trim();
+    }
 
-        // Helper to parse Spanish dates to check if they are before today
-        function parseSpanishDate(dateStr) {
-            const months = {
-                'enero': 0, 'febrero': 1, 'marzo': 2, 'abril': 3, 'mayo': 4, 'junio': 5,
-                'julio': 6, 'agosto': 7, 'septiembre': 8, 'octubre': 9, 'noviembre': 10, 'diciembre': 11
-            };
-            
-            const str = dateStr.toLowerCase().trim();
-            const parts = str.split(' de ');
-            
-            let day = 1;
-            let month = 0;
-            let year = 2026;
-            
-            if (parts.length === 2) {
-                day = parseInt(parts[0]);
-                month = months[parts[1]] !== undefined ? months[parts[1]] : 0;
-            } else if (months[str] !== undefined) {
-                day = 1;
-                month = months[str];
-            }
-            
-            return new Date(year, month, day);
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    async function fetchHtml(targetUrl) {
+      const proxies = [
+        url => `https://api.allorigins.win/raw?url=${encodeURIComponent(url)}`,
+        url => `https://corsproxy.io/?${encodeURIComponent(url)}`,
+        url => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(url)}`
+      ];
+
+      for (const makeProxy of proxies) {
+        try {
+          const res = await fetch(makeProxy(targetUrl), { cache: 'no-store' });
+          if (res.ok) {
+            const text = await res.text();
+            if (text && text.length > 200) return text;
+          }
+        } catch (_) {}
+      }
+      throw new Error(`No se pudo obtener ${targetUrl}`);
+    }
+
+    function parseHtml(html) {
+      return new DOMParser().parseFromString(html, 'text/html');
+    }
+
+    async function fetchClubDeCorredores() {
+      const url = 'https://www.clubdecorredores.com/carreras/';
+      const doc = parseHtml(await fetchHtml(url));
+      const races = [];
+      const seen = new Set();
+
+      doc.querySelectorAll('a[href^="/carreras/"]').forEach(el => {
+        const href = el.getAttribute('href') || '';
+        if (!/^\/carreras\/\d+\//.test(href)) return;
+        const fullUrl = `https://www.clubdecorredores.com${href}`;
+        if (seen.has(fullUrl)) return;
+        seen.add(fullUrl);
+
+        const rawText = cleanText(el.textContent);
+        const dateMatch = rawText.match(/(\d{1,2}\s+[A-Za-zÁÉÍÓÚáéíóú]{3,}\s+\d{4})/);
+        const date = dateMatch ? dateMatch[1] : '';
+
+        const distMatches = rawText.match(/\b\d+(?:[.,]\d+)?\s?(?:k|km|m)\b/gi);
+        const distances = distMatches ? [...new Set(distMatches.map(d => d.replace(/\s+/g, '')))] : [];
+
+        const heading = el.querySelector('h2, h3, h4, .titulo, .nombre, strong');
+        let title = heading ? cleanText(heading.textContent) : '';
+        if (!title) {
+          title = rawText
+            .replace(/Inscripciones\s+Abiertas/gi, '')
+            .replace(date, '')
+            .replace(/\b\d+(?:[.,]\d+)?\s?(?:k|km|m)\b/gi, '')
+            .replace(/\s+-\s+/g, ' ')
+            .trim()
+            .slice(0, 90);
         }
 
-        // Set today's date dynamically based on local time
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+        if (title) {
+          races.push({
+            title,
+            date,
+            location: '',
+            distances,
+            source: 'Club de Corredores',
+            url: fullUrl
+          });
+        }
+      });
 
-        // Filter out past races from the source list dynamically on page load
-        const races = defaultRaces.filter(race => {
-            const raceDate = parseSpanishDate(race.date);
-            return raceDate >= today;
+      return races;
+    }
+
+    async function fetchCalendarioDeCarreras() {
+      const url = 'https://calendariodecarreras.ar/calendario/';
+      const doc = parseHtml(await fetchHtml(url));
+      const races = [];
+
+      doc.querySelectorAll('article.race-card').forEach(card => {
+        const linkEl = card.querySelector('a[href]');
+        const href = linkEl ? linkEl.getAttribute('href') : url;
+        const fullUrl = href.startsWith('http') ? href : `https://calendariodecarreras.ar${href}`;
+
+        const heading = card.querySelector('h2, h3, h4, .race-title');
+        const title = heading
+          ? cleanText(heading.textContent)
+          : cleanText(linkEl ? linkEl.textContent : '').replace(/Ver carrera/gi, '').trim();
+
+        const fullText = cleanText(card.textContent);
+        const dateMatch = fullText.match(/(\d{1,2}\s+[A-Z]{3}\s+\d{4})/i);
+        const date = dateMatch ? dateMatch[1] : '';
+
+        const distMatches = fullText.match(/\b\d+(?:[.,]\d+)?\s?(?:km|k|m)\b/gi);
+        const distances = distMatches ? [...new Set(distMatches.map(d => d.replace(/\s+/g, '')))] : [];
+
+        const locMatch = fullText.match(/([A-ZÁÉÍÓÚÑ][^·\n]{2,35}\s*·\s*[^·\n]{2,35}(?:\s*·\s*[^·\n]{2,25})?)/);
+        const location = locMatch ? cleanText(locMatch[1].replace(/Ver carrera/gi, '')) : '';
+
+        if (title) {
+          races.push({
+            title,
+            date,
+            location,
+            distances,
+            source: 'Calendario de Carreras',
+            url: fullUrl
+          });
+        }
+      });
+
+      return races;
+    }
+
+    async function fetchCorroComAr() {
+      const url = 'https://www.corro.com.ar/carreras';
+      const doc = parseHtml(await fetchHtml(url));
+      const races = [];
+      const seen = new Set();
+
+      doc.querySelectorAll('a[href^="/carreras/"]').forEach(el => {
+        const href = el.getAttribute('href') || '';
+        if (href === '/carreras' || href === '/carreras/') return;
+        const fullUrl = `https://www.corro.com.ar${href}`;
+        if (seen.has(fullUrl)) return;
+        seen.add(fullUrl);
+
+        const title = cleanText(el.textContent);
+        if (!title || title.length < 3) return;
+
+        const distMatches = title.match(/\b\d+(?:[.,]\d+)?\s?(?:k|km|m)\b/gi);
+        const distances = distMatches ? [...new Set(distMatches.map(d => d.replace(/\s+/g, '')))] : [];
+
+        races.push({
+          title,
+          date: '',
+          location: '',
+          distances,
+          source: 'Corro.com.ar',
+          url: fullUrl
         });
+      });
 
-        // Stats calculators
-        function getMaxDistance(racesList) {
-            let max = 0;
-            racesList.forEach(race => {
-                const match = race.distance.match(/(\d+)/);
-                if (match) {
-                    const val = parseInt(match[1]);
-                    if (val > max) max = val;
-                }
-            });
-            return max;
-        }
+      return races;
+    }
 
-        // Count unique categories present in the active filtered races
-        function countUniqueTypes(racesList) {
-            const types = new Set(racesList.map(r => r.type));
-            return types.size;
-        }
+    function renderRaces() {
+      const query = searchInput.value.trim().toLowerCase();
+      const filtered = allRaces.filter(race => {
+        if (!query) return true;
+        const haystack = [
+          race.title,
+          race.location,
+          race.date,
+          race.source,
+          ...(race.distances || [])
+        ].join(' ').toLowerCase();
+        return haystack.includes(query);
+      });
 
-        function animateValue(id, start, end, duration, suffix = '') {
-            const obj = document.getElementById(id);
-            if (!obj) return;
-            if (start === end) {
-                obj.textContent = `${end}${suffix}`;
-                return;
-            }
-            const range = end - start;
-            let current = start;
-            const increment = end > start ? 1 : -1;
-            const stepTime = Math.max(Math.abs(Math.floor(duration / (range || 1))), 15);
-            const timer = setInterval(function() {
-                current += increment;
-                obj.textContent = `${current}${suffix}`;
-                if (current === end) {
-                    clearInterval(timer);
-                }
-            }, stepTime);
-        }
+      if (filtered.length === 0) {
+        racesGrid.innerHTML = '<div class="empty-state">No se encontraron carreras.</div>';
+        return;
+      }
 
-        function updateStats(filteredRaces) {
-            const targetCount = filteredRaces.length;
-            const targetDistance = getMaxDistance(filteredRaces);
-            const targetTypes = countUniqueTypes(filteredRaces);
+      racesGrid.innerHTML = filtered.map(race => {
+        const distancesHtml = (race.distances || [])
+          .map(d => `<span class="dist-badge">${escapeHtml(d)}</span>`)
+          .join('');
 
-            animateValue('statCount', prevStats.count, targetCount, 300);
-            animateValue('statDistance', prevStats.distance, targetDistance, 300, 'K');
-            animateValue('statTypes', prevStats.types, targetTypes, 300);
+        return `
+          <article class="race-card">
+            <div>
+              <div class="race-source">${escapeHtml(race.source)}</div>
+              <h2 class="race-title">${escapeHtml(race.title)}</h2>
+            </div>
+            <div class="race-meta">
+              ${race.date ? `<div>📅 ${escapeHtml(race.date)}</div>` : ''}
+              ${race.location ? `<div>📍 ${escapeHtml(race.location)}</div>` : ''}
+              ${distancesHtml ? `<div class="race-distances">${distancesHtml}</div>` : ''}
+            </div>
+            <a class="race-link" href="${escapeHtml(race.url)}" target="_blank" rel="noopener noreferrer">Ver carrera</a>
+          </article>
+        `;
+      }).join('');
+    }
 
-            prevStats = { count: targetCount, distance: targetDistance, types: targetTypes };
-        }
-
-        // Card rendering engine
-        const raceGrid = document.getElementById('raceGrid');
-
-        function renderRaces() {
-            updateStats(races);
-
-            if (races.length === 0) {
-                raceGrid.innerHTML = `
-                    <div style="text-align: center; padding: 4rem; color: var(--text-muted); font-size: 1.1rem; backdrop-filter: var(--glass-blur); border: 1px solid var(--card-border); border-radius: 16px; background: var(--card-bg);">
-                        No se encontraron carreras programadas.
-                    </div>
-                `;
-                return;
-            }
-
-            raceGrid.innerHTML = races.map((race) => {
-                return `
-                <article class="race-card" id="race-card-${race.id}">
-                     <div class="race-info-main">
-                         <div class="date-section">
-                             <span class="date-badge">${race.date}</span>
-                         </div>
-                         <div class="name-section">
-                             <h2 class="race-name">${race.name}</h2>
-                             <div class="race-details">
-                                 <span class="distance-tag">${race.distance}</span>
-                                 <div class="info-item">📍 ${race.location}</div>
-                             </div>
-                         </div>
-                     </div>
-                     <div class="card-actions-wrapper">
-                         <!-- CTA Web Link -->
-                         <a href="${race.link}" target="_blank" class="cta-btn">${race.link.includes('maraton') ? 'Info' : 'Más Información'}</a>
-                     </div>
-                </article>
-                `;
-            }).join('');
-
-            // Apply fade-in animation to card list
-            setTimeout(() => {
-                document.querySelectorAll('.race-card').forEach((card, idx) => {
-                    setTimeout(() => card.classList.add('visible'), idx * 30);
-                });
-            }, 50);
-        }
-
-        // Initial render
+    async function loadRaces() {
+      if (INITIAL_DATA && Array.isArray(INITIAL_DATA.races) && INITIAL_DATA.races.length > 0) {
+        allRaces = INITIAL_DATA.races;
+        const timeStr = INITIAL_DATA.updatedAt
+          ? new Date(INITIAL_DATA.updatedAt).toLocaleString('es-AR', {
+              day: '2-digit',
+              month: '2-digit',
+              hour: '2-digit',
+              minute: '2-digit'
+            })
+          : '';
+        statusBar.textContent = `${allRaces.length} carreras${timeStr ? ` · Actualizado ${timeStr}` : ''}`;
         renderRaces();
-    </script>
+        return;
+      }
+
+      refreshBtn.disabled = true;
+      statusBar.textContent = 'Actualizando carreras...';
+
+      try {
+        const res = await fetch('/api/races', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+        allRaces = data.races || [];
+
+        const timeStr = new Date(data.updatedAt).toLocaleTimeString('es-AR', {
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+        statusBar.textContent = `${allRaces.length} carreras · Actualizado ${timeStr}`;
+        renderRaces();
+      } catch (err) {
+        statusBar.textContent = 'Sin datos. Ejecutá 1actualizar.bat para actualizar index.html';
+      } finally {
+        refreshBtn.disabled = false;
+      }
+    }
+
+    searchInput.addEventListener('input', renderRaces);
+
+    loadRaces();
+  </script>
 </body>
 </html>
